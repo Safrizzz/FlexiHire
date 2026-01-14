@@ -1483,39 +1483,6 @@ class _EditProfilePageState extends State<EditProfilePage>
                 ],
               ),
               const SizedBox(height: 12),
-              // Demo button for testing/emulator
-              InkWell(
-                onTap: _addDemoDocuments,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.shade300),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.auto_awesome,
-                        color: Colors.green.shade700,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Add Demo Resume & Certificate',
-                        style: TextStyle(
-                          color: Colors.green.shade700,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               if (_uploadingDocument) ...[
                 const SizedBox(height: 20),
                 const Center(
@@ -1797,55 +1764,6 @@ class _EditProfilePageState extends State<EditProfilePage>
         _documents.removeAt(index);
       });
     }
-  }
-
-  /// Add demo documents for testing purposes
-  void _addDemoDocuments() {
-    // Using publicly accessible sample PDF and image URLs
-    final demoResume = SupportingDocument(
-      name:
-          'Resume_${_nameCtrl.text.trim().isNotEmpty ? _nameCtrl.text.trim().replaceAll(' ', '_') : 'Student'}.pdf',
-      url:
-          'https://www.w3.org/WAI/WCAG21/Techniques/pdf/img/table-word.jpg', // Demo placeholder
-      type: 'pdf',
-      uploadedAt: DateTime.now().subtract(const Duration(days: 7)),
-    );
-
-    final demoCertificate = SupportingDocument(
-      name: 'Certificate_Flutter_Development.pdf',
-      url:
-          'https://www.w3.org/WAI/WCAG21/Techniques/pdf/img/table-word.jpg', // Demo placeholder
-      type: 'pdf',
-      uploadedAt: DateTime.now().subtract(const Duration(days: 14)),
-    );
-
-    final demoProfilePhoto = SupportingDocument(
-      name: 'Profile_Photo.jpg',
-      url:
-          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400', // Sample profile image
-      type: 'image',
-      uploadedAt: DateTime.now().subtract(const Duration(days: 3)),
-    );
-
-    setState(() {
-      // Only add if not already present
-      if (!_documents.any((d) => d.name.contains('Resume'))) {
-        _documents.add(demoResume);
-      }
-      if (!_documents.any((d) => d.name.contains('Certificate'))) {
-        _documents.add(demoCertificate);
-      }
-      if (!_documents.any((d) => d.name.contains('Profile_Photo'))) {
-        _documents.add(demoProfilePhoto);
-      }
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Demo documents added! Click Save to store them.'),
-        backgroundColor: Colors.green,
-      ),
-    );
   }
 
   // ==================== REUSABLE WIDGETS ====================

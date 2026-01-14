@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/firestore_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-
+// Main widget for the withdraw earnings page
 class WithdrawEarningPage extends StatefulWidget {
   const WithdrawEarningPage({super.key});
 
@@ -10,27 +11,27 @@ class WithdrawEarningPage extends StatefulWidget {
   State<WithdrawEarningPage> createState() => _WithdrawEarningsPageState();
 }
 
+// State class containing all data and logic for the withdraw earnings page
 class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
   final _service = FirestoreService();
   final _formKey = GlobalKey<FormState>();
-  
-  // Text Controllers
   final _nameController = TextEditingController();
   final _bankController = TextEditingController();
   final _accountController = TextEditingController();
   final _withdrawalController = TextEditingController();
   
-  // Loading & profile state
   bool _loading = true;
   bool _hasBankDetails = false;
   double _availableBalance = 0.0;
 
+  // Initialize state and load user profile with balance
   @override
   void initState() {
     super.initState();
     _loadProfileAndBalance();
   }
 
+  // Fetch user profile and calculate available balance from Firestore
   Future<void> _loadProfileAndBalance() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
@@ -39,7 +40,6 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     }
 
     try {
-      // Load user profile for bank details
       final profile = await _service.getUserProfile(uid);
       if (profile != null) {
         _nameController.text = profile.accountHolderName;
@@ -50,7 +50,6 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
                           profile.bankAccountNumber.isNotEmpty;
       }
 
-      // Load balance
       _availableBalance = await _service.getBalance(uid);
     } catch (e) {
       debugPrint('Error loading profile: $e');
@@ -59,6 +58,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     if (mounted) setState(() => _loading = false);
   }
 
+  // Clean up text controllers to prevent memory leaks
   @override
   void dispose() {
     _nameController.dispose();
@@ -68,6 +68,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     super.dispose();
   }
 
+  // Validate input and submit withdrawal request to database
   Future<void> _submitWithdrawal() async {
     if (!_hasBankDetails) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -126,6 +127,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     Navigator.pop(context);
   }
 
+  // Build the main UI for the withdrawal page
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -178,6 +180,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build earnings card showing available balance
   Widget _buildEarningsCard() {
     return Container(
       width: double.infinity,
@@ -255,6 +258,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build section displaying user's bank account details
   Widget _buildBankDetailsSection() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -382,6 +386,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build a read-only field to display bank information
   Widget _buildReadOnlyField({
     required String label,
     required String value,
@@ -427,6 +432,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build section for entering withdrawal amount
   Widget _buildWithdrawalSection() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -471,6 +477,9 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
             TextFormField(
               controller: _withdrawalController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+              ],
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -543,6 +552,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build disclaimer card with important notes for users
   Widget _buildDisclaimerCard() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -577,6 +587,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build a single bullet point for disclaimer
   Widget _buildDisclaimerPoint(String text) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,6 +616,7 @@ class _WithdrawEarningsPageState extends State<WithdrawEarningPage> {
     );
   }
 
+  // Build submit button for withdrawal request
   Widget _buildSubmitButton() {
     final isEnabled = _hasBankDetails;
     

@@ -12,7 +12,6 @@ import 'auth_tabs_page.dart';
 import '../services/firestore_service.dart';
 import '../models/user_profile.dart';
 import '../models/user_role.dart';
-import '../dev/seed_page.dart';
 import 'edit_profile_page.dart';
 import 'package:flutter/foundation.dart';
 
@@ -290,19 +289,6 @@ class _ProfilePageState extends State<ProfilePage>
                         },
                       ),
 
-                      // Debug section
-                      if (kDebugMode) ...[
-                        const SizedBox(height: 20),
-                        _buildMinimalActionTile(
-                          icon: Icons.developer_mode,
-                          label: 'Seed Demo Data',
-                          color: const Color(0xFF8B5CF6),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const SeedPage()),
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 32),
                     ],
                   ),
